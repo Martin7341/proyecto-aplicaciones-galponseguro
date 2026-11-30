@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +34,17 @@ fun AccionScreen(
     val formulario by viewModel.formulario.collectAsStateWithLifecycle()
     val errores by viewModel.errores.collectAsStateWithLifecycle()
     val imagen by imagenViewModel.uiState.collectAsStateWithLifecycle()
+    val estado by viewModel.uiState.collectAsStateWithLifecycle()
+    val guardada by viewModel.accionGuardada.collectAsStateWithLifecycle()
+
+    // Se vuelve atrás solo cuando el microservicio confirmó el guardado
+    LaunchedEffect(guardada) {
+        if (guardada) {
+            viewModel.consumirAccionGuardada()
+            imagenViewModel.limpiarImagen()
+            onGuardado()
+        }
+    }
 
     val camara = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicturePreview()
@@ -166,14 +178,13 @@ fun AccionScreen(
                 }
             }
 
+            estado.error?.let { mensaje ->
+                Text(text = mensaje, color = MaterialTheme.colorScheme.error)
+            }
+
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    if (viewModel.guardarAccion()) {
-                        imagenViewModel.limpiarImagen()
-                        onGuardado()
-                    }
-                }
+                onClick = viewModel::guardarAccion
             ) {
                 Text("Guardar acción")
             }

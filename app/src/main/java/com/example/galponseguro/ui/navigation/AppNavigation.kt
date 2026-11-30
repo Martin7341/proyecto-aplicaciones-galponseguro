@@ -25,24 +25,38 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.galponseguro.ui.screen.AccionScreen
 import com.example.galponseguro.ui.screen.AlertasScreen
+import com.example.galponseguro.ui.screen.GalponFormScreen
 import com.example.galponseguro.ui.screen.HomeScreen
 import com.example.galponseguro.ui.screen.PerfilScreen
 import com.example.galponseguro.ui.viewmodel.AlertaViewModel
 import com.example.galponseguro.ui.viewmodel.CamaraGaleriaViewModel
+import com.example.galponseguro.ui.viewmodel.ClimaViewModel
 import com.example.galponseguro.ui.viewmodel.GalponViewModel
 import com.example.galponseguro.ui.viewmodel.PerfilViewModel
 import kotlinx.coroutines.launch
 
+/** Navega a una pantalla principal sin apilar copias en el back stack. */
+private fun NavHostController.navegarA(route: String) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppNavigation() {
+fun AppNavigation(factory: ViewModelProvider.Factory) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -50,14 +64,16 @@ fun AppNavigation() {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    val galponViewModel: GalponViewModel = viewModel()
-    val alertaViewModel: AlertaViewModel = viewModel()
-    val imagenViewModel: CamaraGaleriaViewModel = viewModel()
-    val perfilViewModel: PerfilViewModel = viewModel()
+    val galponViewModel: GalponViewModel = viewModel(factory = factory)
+    val alertaViewModel: AlertaViewModel = viewModel(factory = factory)
+    val climaViewModel: ClimaViewModel = viewModel(factory = factory)
+    val imagenViewModel: CamaraGaleriaViewModel = viewModel(factory = factory)
+    val perfilViewModel: PerfilViewModel = viewModel(factory = factory)
 
     val titulo = when (currentRoute) {
         AppRoutes.ALERTAS -> "Alertas"
         AppRoutes.ACCION -> "Acción correctiva"
+        AppRoutes.GALPON_FORM -> "Galpón"
         AppRoutes.PERFIL -> "Perfil"
         else -> "Inicio"
     }
@@ -74,7 +90,7 @@ fun AppNavigation() {
                 NavigationDrawerItem(
                     selected = currentRoute == AppRoutes.HOME,
                     onClick = {
-                        navController.navigate(AppRoutes.HOME)
+                        navController.navegarA(AppRoutes.HOME)
                         scope.launch { drawerState.close() }
                     },
                     icon = { Icon(imageVector = Icons.Default.Home, contentDescription = "Inicio") },
@@ -83,7 +99,7 @@ fun AppNavigation() {
                 NavigationDrawerItem(
                     selected = currentRoute == AppRoutes.ALERTAS,
                     onClick = {
-                        navController.navigate(AppRoutes.ALERTAS)
+                        navController.navegarA(AppRoutes.ALERTAS)
                         scope.launch { drawerState.close() }
                     },
                     icon = { Icon(imageVector = Icons.Default.Warning, contentDescription = "Alertas") },
@@ -92,7 +108,7 @@ fun AppNavigation() {
                 NavigationDrawerItem(
                     selected = currentRoute == AppRoutes.PERFIL,
                     onClick = {
-                        navController.navigate(AppRoutes.PERFIL)
+                        navController.navegarA(AppRoutes.PERFIL)
                         scope.launch { drawerState.close() }
                     },
                     icon = { Icon(imageVector = Icons.Default.Person, contentDescription = "Perfil") },
@@ -121,19 +137,19 @@ fun AppNavigation() {
                 NavigationBar {
                     NavigationBarItem(
                         selected = currentRoute == AppRoutes.HOME,
-                        onClick = { navController.navigate(AppRoutes.HOME) },
+                        onClick = { navController.navegarA(AppRoutes.HOME) },
                         icon = { Icon(imageVector = Icons.Default.Home, contentDescription = "Inicio") },
                         label = { Text("Inicio") }
                     )
                     NavigationBarItem(
                         selected = currentRoute == AppRoutes.ALERTAS,
-                        onClick = { navController.navigate(AppRoutes.ALERTAS) },
+                        onClick = { navController.navegarA(AppRoutes.ALERTAS) },
                         icon = { Icon(imageVector = Icons.Default.Warning, contentDescription = "Alertas") },
                         label = { Text("Alertas") }
                     )
                     NavigationBarItem(
                         selected = currentRoute == AppRoutes.PERFIL,
-                        onClick = { navController.navigate(AppRoutes.PERFIL) },
+                        onClick = { navController.navegarA(AppRoutes.PERFIL) },
                         icon = { Icon(imageVector = Icons.Default.Person, contentDescription = "Perfil") },
                         label = { Text("Perfil") }
                     )
@@ -146,7 +162,25 @@ fun AppNavigation() {
                 modifier = Modifier.padding(paddingValues)
             ) {
                 composable(AppRoutes.HOME) {
-                    HomeScreen(viewModel = galponViewModel)
+                    HomeScreen(
+                        viewModel = galponViewModel,
+                        climaViewModel = climaViewModel,
+                        onIrAlertas = { navController.navegarA(AppRoutes.ALERTAS) },
+                        onNuevoGalpon = {
+                            galponViewModel.iniciarNuevo()
+                            navController.navigate(AppRoutes.GALPON_FORM)
+                        },
+                        onEditarGalpon = { galpon ->
+                            galponViewModel.iniciarEdicion(galpon)
+                            navController.navigate(AppRoutes.GALPON_FORM)
+                        }
+                    )
+                }
+                composable(AppRoutes.GALPON_FORM) {
+                    GalponFormScreen(
+                        viewModel = galponViewModel,
+                        onGuardado = { navController.popBackStack() }
+                    )
                 }
                 composable(AppRoutes.ALERTAS) {
                     AlertasScreen(
