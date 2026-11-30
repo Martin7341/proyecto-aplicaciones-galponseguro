@@ -1,10 +1,8 @@
 package com.example.galponseguro.ui.viewmodel
 
-import android.app.Application
-import android.util.Patterns
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.galponseguro.data.PreferenciasRepository
+import com.example.galponseguro.data.repository.PreferenciasRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,10 +21,8 @@ data class PerfilErrores(
 )
 
 class PerfilViewModel(
-    application: Application
-) : AndroidViewModel(application) {
-
-    private val repositorio = PreferenciasRepository(application)
+    private val repositorio: PreferenciasRepository
+) : ViewModel() {
 
     private val _formulario = MutableStateFlow(PerfilUiState())
     val formulario: StateFlow<PerfilUiState> = _formulario.asStateFlow()
@@ -56,26 +52,11 @@ class PerfilViewModel(
         _guardado.value = false
     }
 
-    private fun validarFormulario(): Boolean {
+    fun validarFormulario(): Boolean {
         val f = _formulario.value
-
-        val errorNombre = when {
-            f.nombre.isBlank() -> "El nombre es obligatorio"
-            f.nombre.trim().length < 3 -> "Mínimo 3 caracteres"
-            else -> null
-        }
-
-        val errorCorreo = when {
-            f.correo.isBlank() -> "El correo es obligatorio"
-            !Patterns.EMAIL_ADDRESS.matcher(f.correo.trim()).matches() -> "Correo no válido"
-            else -> null
-        }
-
-        _errores.value = PerfilErrores(
-            nombre = errorNombre,
-            correo = errorCorreo
-        )
-
+        val errorNombre = Validaciones.nombre(f.nombre)
+        val errorCorreo = Validaciones.correo(f.correo)
+        _errores.value = PerfilErrores(nombre = errorNombre, correo = errorCorreo)
         return errorNombre == null && errorCorreo == null
     }
 
