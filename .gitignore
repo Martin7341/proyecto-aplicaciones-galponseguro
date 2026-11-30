@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+.kotlin/
+
+# OJO: keystore/*.jks y keystore.properties NO se ignoran a propósito.
+# La rúbrica de la Evaluación Parcial 4 exige dejar el .jks y su configuración en el repositorio.
+.idea/
