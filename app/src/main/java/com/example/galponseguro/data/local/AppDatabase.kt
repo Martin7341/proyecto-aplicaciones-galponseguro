@@ -1,13 +1,14 @@
-package com.example.galponseguro.data
+package com.example.galponseguro.data.local
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.example.galponseguro.data.model.Alerta
 
 @Database(
     entities = [Alerta::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -24,7 +25,10 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "galponseguro_db"
-                ).build()
+                )
+                    // Es solo una caché: si cambia el esquema se recrea y se vuelve a sincronizar.
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
                 INSTANCE = instance
                 instance
             }

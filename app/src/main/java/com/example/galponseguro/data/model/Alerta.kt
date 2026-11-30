@@ -1,12 +1,16 @@
-package com.example.galponseguro.data
+package com.example.galponseguro.data.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+/**
+ * Alerta guardada en Room como caché local.
+ * El id lo asigna el microservicio alertas-service (por eso no es autoGenerate).
+ */
 @Entity(tableName = "alertas")
 data class Alerta(
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    @PrimaryKey
+    val id: Long,
     val galponNombre: String,
     val temperatura: Double,
     val humedad: Int,

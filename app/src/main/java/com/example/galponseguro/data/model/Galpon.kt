@@ -2,8 +2,9 @@ package com.example.galponseguro.data.model
 
 enum class EstadoGalpon { NORMAL, ADVERTENCIA, CRITICO }
 
+/** Galpón tal como lo entrega el microservicio galpones-service. */
 data class Galpon(
-    val id: Int,
+    val id: Long = 0,
     val nombre: String,
     val temperatura: Double,
     val humedad: Int
