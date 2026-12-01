@@ -10,12 +10,12 @@ y consume la **API externa Open-Meteo** para mostrar el clima exterior.
 **GalponSeguro** – monitoreo y alertas para galpones.
 
 ## 2. Integrantes
-| Integrante | GitHub | Responsabilidades principales |
-|---|---|---|
-| _Nombre Apellido A_ | _@usuarioA_ | alertas-service, AlertaViewModel, AlertasScreen, API externa, firma del APK |
-| _Nombre Apellido B_ | _@usuarioB_ | galpones-service, GalponViewModel, HomeScreen, navegación, README |
+| Integrante       | GitHub        | Responsabilidades principales |
+|------------------|---------------|---|
+| _Martin Mariñan_ | _@Martin7341_ | alertas-service, AlertaViewModel, AlertasScreen, API externa, firma del APK |
+| _Isai Sepulveda_ | _@Isai683_    | galpones-service, GalponViewModel, HomeScreen, navegación, README |
 
-Tablero Trello: _<enlace>_ · Docente agregado como miembro/colaborador.
+Tablero Trello: _https://trello.com/invite/b/6ad95d95aec7a963dbed801f/ATTI1578ecaaf193675c13a35bb64a5f5b43CBA45FB9/galponseguro_.
 
 ## 3. Funcionalidades
 - **Galpones (CRUD completo):** listar, crear, editar y eliminar galpones contra `galpones-service`.
