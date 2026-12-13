@@ -1,5 +1,7 @@
 package com.example.galponseguro.ui.screen
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -15,6 +17,8 @@ import com.example.galponseguro.ui.viewmodel.AlertaViewModel
 @Composable
 fun AlertasScreen(
     viewModel: AlertaViewModel,
+    puedeRegistrarAccion: Boolean,
+    puedeEliminar: Boolean,
     onAccionClick: () -> Unit
 ) {
     val alertas by viewModel.alertas.collectAsStateWithLifecycle()
@@ -62,8 +66,8 @@ fun AlertasScreen(
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
 
-        estado.error?.let { mensaje ->
-            Text(text = mensaje, color = MaterialTheme.colorScheme.error)
+        AnimatedVisibility(visible = estado.error != null) {
+            Text(text = estado.error ?: "", color = MaterialTheme.colorScheme.error)
         }
 
         if (alertas.isEmpty()) {
@@ -78,7 +82,10 @@ fun AlertasScreen(
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(items = alertas, key = { it.id }) { alerta ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                    Card(modifier = Modifier
+                        .fillMaxWidth()
+                        .animateItem()
+                        .animateContentSize()) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -98,19 +105,23 @@ fun AlertasScreen(
                                 Text(text = "Acción: ${alerta.accion}")
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = {
-                                        viewModel.seleccionar(alerta)
-                                        onAccionClick()
+                                if (puedeRegistrarAccion) {
+                                    Button(
+                                        onClick = {
+                                            viewModel.seleccionar(alerta)
+                                            onAccionClick()
+                                        }
+                                    ) {
+                                        Text(
+                                            if (alerta.atendida) "Editar acción"
+                                            else "Registrar acción"
+                                        )
                                     }
-                                ) {
-                                    Text(
-                                        if (alerta.atendida) "Editar acción"
-                                        else "Registrar acción"
-                                    )
                                 }
-                                OutlinedButton(onClick = { alertaAEliminar = alerta }) {
-                                    Text("Eliminar")
+                                if (puedeEliminar) {
+                                    OutlinedButton(onClick = { alertaAEliminar = alerta }) {
+                                        Text("Eliminar")
+                                    }
                                 }
                             }
                         }

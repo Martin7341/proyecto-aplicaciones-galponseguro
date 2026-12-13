@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo propio de GalponSeguro: galpón verde con puerta y termómetro de alerta -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Fondo circular -->
+    <path
+        android:fillColor="#E8F5E9"
+        android:pathData="M60,60m-56,0a56,56 0,1 1,112 0a56,56 0,1 1,-112 0" />
+    <!-- Cuerpo del galpón -->
+    <path
+        android:fillColor="#2E7D32"
+        android:pathData="M28,56 L60,32 L92,56 L92,90 L28,90 Z" />
+    <!-- Techo -->
+    <path
+        android:fillColor="#1B5E20"
+        android:pathData="M22,58 L60,28 L98,58 L92,64 L60,40 L28,64 Z" />
+    <!-- Puerta -->
+    <path
+        android:fillColor="#FFF8E1"
+        android:pathData="M48,90 L48,66 L72,66 L72,90 Z" />
+    <path
+        android:strokeColor="#2E7D32"
+        android:strokeWidth="2"
+        android:pathData="M48,66 L72,90 M72,66 L48,90" />
+    <!-- Termómetro -->
+    <path
+        android:fillColor="#F9A825"
+        android:pathData="M60,52m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+</vector>

@@ -131,7 +131,10 @@ val exclusionesCobertura = listOf(
     "**/MainActivity*", "**/AppViewModelFactory*", "**/AppContainer*",
     "**/data/local/AppDatabase*", "**/data/remote/RetrofitClient*", "**/data/remote/*Api.class",
     "**/*ComposableSingletons*",
-    "**/data/model/*Dto.class", "**/data/model/*Request.class", "**/data/model/Clima*.class",
+    "**/data/model/*Dto.class", "**/data/model/*Request.class", "**/data/model/*Response.class",
+    "**/data/model/Clima*.class",
+    // Envoltorios de hardware (GPS y vibrador): dependen del dispositivo y no se pueden probar con JUnit puro
+    "**/util/UbicacionKt*", "**/util/VibradorAlerta*", "**/ui/components/**",
     "**/*UiState.class", "**/*FormState.class", "**/*Errores.class"
 )
 

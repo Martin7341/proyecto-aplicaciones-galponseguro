@@ -5,6 +5,19 @@
     <!-- Permiso para consumir los microservicios y la API externa -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Recursos nativos: ubicación (permiso en tiempo de ejecución) y vibración (permiso normal) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Cámara: se usa con TakePicturePreview (el sistema abre su app de cámara); no es obligatoria -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">GalponSeguro</string>
+    <string name="app_lema">Monitoreo y alertas para galpones avícolas</string>
 </resources>
