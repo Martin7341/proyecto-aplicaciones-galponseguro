@@ -55,6 +55,10 @@ class GalponViewModel(
     private val _guardado = MutableStateFlow(false)
     val guardado: StateFlow<Boolean> = _guardado.asStateFlow()
 
+    /** Nombre del galpón que acaba de pasar a Crítico. La pantalla lo usa para vibrar y avisar. */
+    private val _eventoCritico = MutableStateFlow<String?>(null)
+    val eventoCritico: StateFlow<String?> = _eventoCritico.asStateFlow()
+
     init {
         cargarGalpones()
     }
@@ -119,6 +123,7 @@ class GalponViewModel(
                     fecha = fechaActual()
                 )
             )
+            _eventoCritico.value = galpon.nombre
         } catch (e: Exception) {
             _uiState.update { it.copy(error = "No fue posible registrar la alerta") }
         }
@@ -203,6 +208,10 @@ class GalponViewModel(
                 _uiState.update { it.copy(error = "No fue posible guardar el galpón") }
             }
         }
+    }
+
+    fun consumirEventoCritico() {
+        _eventoCritico.value = null
     }
 
     fun consumirGuardado() {
