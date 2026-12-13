@@ -34,3 +34,15 @@ fun ClimaResponse.toClimaExterno(): ClimaExterno = ClimaExterno(
     humedad = current.humedad,
     viento = current.viento
 )
+
+fun UsuarioDto.toUsuario(): Usuario = Usuario(
+    id = id,
+    nombre = nombre,
+    correo = correo,
+    rol = Rol.desdeClave(rol)
+)
+
+fun SesionResponse.toSesion(): Sesion = Sesion(
+    token = token,
+    usuario = usuario.toUsuario()
+)
