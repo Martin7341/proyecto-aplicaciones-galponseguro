@@ -7,7 +7,8 @@ import com.example.galponseguro.data.remote.RetrofitClient
 import com.example.galponseguro.data.repository.AlertaRepository
 import com.example.galponseguro.data.repository.ClimaRepository
 import com.example.galponseguro.data.repository.GalponRepository
-import com.example.galponseguro.data.repository.PreferenciasRepository
+import com.example.galponseguro.data.repository.SesionRepository
+import com.example.galponseguro.data.repository.UsuarioRepository
 
 private val Context.dataStore by preferencesDataStore(name = "preferencias_usuario")
 
@@ -20,5 +21,6 @@ class AppContainer(context: Context) {
     val galponRepository = GalponRepository(RetrofitClient.galponApi)
     val alertaRepository = AlertaRepository(RetrofitClient.alertaApi, database.alertaDao())
     val climaRepository = ClimaRepository(RetrofitClient.climaApi)
-    val preferenciasRepository = PreferenciasRepository(appContext.dataStore)
+    val sesionRepository = SesionRepository(appContext.dataStore)
+    val usuarioRepository = UsuarioRepository(RetrofitClient.usuarioApi, sesionRepository)
 }

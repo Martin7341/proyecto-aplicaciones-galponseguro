@@ -10,6 +10,15 @@ import com.example.galponseguro.data.model.EstadoGalpon
 import com.example.galponseguro.data.model.Galpon
 import com.example.galponseguro.data.model.GalponRequest
 import com.example.galponseguro.data.model.toClimaExterno
+import com.example.galponseguro.data.model.Operario
+import com.example.galponseguro.data.model.Sesion
+import com.example.galponseguro.data.model.SesionResponse
+import com.example.galponseguro.data.model.Usuario
+import com.example.galponseguro.data.model.UsuarioDto
+import com.example.galponseguro.data.model.toSesion
+import com.example.galponseguro.data.model.toUsuario
+import com.example.galponseguro.data.model.RolDesconocidoException
+import io.kotest.assertions.throwables.shouldThrow
 import com.example.galponseguro.data.model.toEntity
 import com.example.galponseguro.data.model.toRequest
 import io.kotest.matchers.shouldBe
@@ -89,5 +98,25 @@ class MappersTest {
         val respuesta = ClimaResponse(ClimaActual(temperatura = 14.2, humedad = 55, viento = 7.5))
 
         respuesta.toClimaExterno() shouldBe ClimaExterno(14.2, 55, 7.5)
+    }
+
+    @Test
+    fun `UsuarioDto se convierte a Usuario con su Rol`() {
+        UsuarioDto(3, "Luis", "luis@correo.cl", "OPERARIO").toUsuario() shouldBe
+                Usuario(3, "Luis", "luis@correo.cl", Operario)
+    }
+
+    @Test
+    fun `SesionResponse se convierte a Sesion`() {
+        val respuesta = SesionResponse("tok", UsuarioDto(3, "Luis", "luis@correo.cl", "OPERARIO"))
+
+        respuesta.toSesion() shouldBe Sesion("tok", Usuario(3, "Luis", "luis@correo.cl", Operario))
+    }
+
+    @Test
+    fun `un rol desconocido del servidor lanza excepcion`() {
+        shouldThrow<RolDesconocidoException> {
+            UsuarioDto(3, "Luis", "luis@correo.cl", "REY").toUsuario()
+        }
     }
 }

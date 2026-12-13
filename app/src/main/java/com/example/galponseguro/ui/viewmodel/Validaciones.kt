@@ -38,6 +38,37 @@ object Validaciones {
         else -> null
     }
 
+    // ---------- Autenticación ----------
+
+    private val CODIGO = Regex("^\\d{6}$")
+
+    /** En el login solo se exige que no esté vacía (la regla completa se aplica al registrar). */
+    fun passwordLogin(valor: String): String? =
+        if (valor.isBlank()) "La contraseña es obligatoria" else null
+
+    fun passwordNueva(valor: String): String? = when {
+        valor.isBlank() -> "La contraseña es obligatoria"
+        valor.length < 8 -> "Mínimo 8 caracteres"
+        valor.none { it.isLetter() } || valor.none { it.isDigit() } -> "Debe incluir letras y números"
+        else -> null
+    }
+
+    /** Para el perfil: la contraseña nueva es opcional, pero si se escribe debe ser válida. */
+    fun passwordOpcional(valor: String): String? =
+        if (valor.isEmpty()) null else passwordNueva(valor)
+
+    fun confirmacion(password: String, confirmacion: String): String? = when {
+        confirmacion.isBlank() -> "Confirma la contraseña"
+        password != confirmacion -> "Las contraseñas no coinciden"
+        else -> null
+    }
+
+    fun codigo(valor: String): String? = when {
+        valor.isBlank() -> "El código es obligatorio"
+        !CODIGO.matches(valor.trim()) -> "Son 6 dígitos"
+        else -> null
+    }
+
     fun parsearTemperatura(valor: String): Double? =
         valor.trim().replace(',', '.').toDoubleOrNull()
 

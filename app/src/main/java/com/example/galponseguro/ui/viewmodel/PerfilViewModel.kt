@@ -2,27 +2,36 @@ package com.example.galponseguro.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.galponseguro.data.repository.PreferenciasRepository
+import com.example.galponseguro.data.model.AppException
+import com.example.galponseguro.data.model.Sesion
+import com.example.galponseguro.data.repository.SesionRepository
+import com.example.galponseguro.data.repository.UsuarioRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class PerfilUiState(
     val nombre: String = "",
-    val correo: String = ""
+    val correo: String = "",
+    val nuevaPassword: String = ""
 )
 
 data class PerfilErrores(
     val nombre: String? = null,
-    val correo: String? = null
+    val correo: String? = null,
+    val nuevaPassword: String? = null
 )
 
+/** Perfil del usuario: se edita en usuarios-service y la copia local de la sesión se actualiza (DataStore). */
 class PerfilViewModel(
-    private val repositorio: PreferenciasRepository
+    private val usuarioRepository: UsuarioRepository,
+    private val sesionRepository: SesionRepository
 ) : ViewModel() {
+
+    private val _sesion = MutableStateFlow<Sesion?>(null)
+    val sesion: StateFlow<Sesion?> = _sesion.asStateFlow()
 
     private val _formulario = MutableStateFlow(PerfilUiState())
     val formulario: StateFlow<PerfilUiState> = _formulario.asStateFlow()
@@ -33,12 +42,23 @@ class PerfilViewModel(
     private val _guardado = MutableStateFlow(false)
     val guardado: StateFlow<Boolean> = _guardado.asStateFlow()
 
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+
     init {
         viewModelScope.launch {
-            _formulario.value = PerfilUiState(
-                nombre = repositorio.nombre.first(),
-                correo = repositorio.correo.first()
-            )
+            sesionRepository.sesion.collect { actual ->
+                _sesion.value = actual
+                if (actual != null) {
+                    _formulario.value = PerfilUiState(
+                        nombre = actual.usuario.nombre,
+                        correo = actual.usuario.correo
+                    )
+                }
+            }
         }
     }
 
@@ -52,12 +72,20 @@ class PerfilViewModel(
         _guardado.value = false
     }
 
+    fun cambiarPassword(valor: String) {
+        _formulario.update { it.copy(nuevaPassword = valor) }
+        _guardado.value = false
+    }
+
     fun validarFormulario(): Boolean {
         val f = _formulario.value
-        val errorNombre = Validaciones.nombre(f.nombre)
-        val errorCorreo = Validaciones.correo(f.correo)
-        _errores.value = PerfilErrores(nombre = errorNombre, correo = errorCorreo)
-        return errorNombre == null && errorCorreo == null
+        val errores = PerfilErrores(
+            nombre = Validaciones.nombre(f.nombre),
+            correo = Validaciones.correo(f.correo),
+            nuevaPassword = Validaciones.passwordOpcional(f.nuevaPassword)
+        )
+        _errores.value = errores
+        return errores.nombre == null && errores.correo == null && errores.nuevaPassword == null
     }
 
     fun guardar() {
@@ -67,9 +95,20 @@ class PerfilViewModel(
         }
         val f = _formulario.value
         viewModelScope.launch {
-            repositorio.guardarNombre(f.nombre.trim())
-            repositorio.guardarCorreo(f.correo.trim())
-            _guardado.value = true
+            _isLoading.value = true
+            _error.value = null
+            try {
+                usuarioRepository.actualizarPerfil(f.nombre, f.correo, f.nuevaPassword)
+                _guardado.value = true
+            } catch (e: AppException) {
+                _error.value = e.message
+                _guardado.value = false
+            } catch (e: Exception) {
+                _error.value = "No fue posible guardar el perfil"
+                _guardado.value = false
+            } finally {
+                _isLoading.value = false
+            }
         }
     }
 }

@@ -12,6 +12,7 @@ object RetrofitClient {
 
     const val URL_GALPONES = "http://10.0.2.2:8081/"
     const val URL_ALERTAS = "http://10.0.2.2:8082/"
+    const val URL_USUARIOS = "http://10.0.2.2:8083/"
     const val URL_CLIMA = "https://api.open-meteo.com/"
 
     private fun crearRetrofit(baseUrl: String): Retrofit =
@@ -26,6 +27,10 @@ object RetrofitClient {
 
     val alertaApi: AlertaApi by lazy {
         crearRetrofit(URL_ALERTAS).create(AlertaApi::class.java)
+    }
+
+    val usuarioApi: UsuarioApi by lazy {
+        crearRetrofit(URL_USUARIOS).create(UsuarioApi::class.java)
     }
 
     val climaApi: ClimaApi by lazy {
