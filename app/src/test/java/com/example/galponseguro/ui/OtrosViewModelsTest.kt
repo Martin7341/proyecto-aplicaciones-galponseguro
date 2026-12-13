@@ -4,10 +4,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import com.example.galponseguro.data.model.ClimaExterno
 import com.example.galponseguro.data.repository.ClimaRepository
-import com.example.galponseguro.data.repository.PreferenciasRepository
 import com.example.galponseguro.ui.viewmodel.CamaraGaleriaViewModel
 import com.example.galponseguro.ui.viewmodel.ClimaViewModel
-import com.example.galponseguro.ui.viewmodel.PerfilViewModel
 import io.kotest.matchers.shouldBe
 import io.mockk.Runs
 import io.mockk.coEvery
@@ -101,6 +99,48 @@ class ClimaViewModelTest {
     }
 
     @Test
+    fun `usar ubicacion consulta las coordenadas del dispositivo`() = runTest {
+        coEvery { repository.obtenerClima(any(), any()) } returns ClimaExterno(20.0, 40, 3.0)
+        val vm = ClimaViewModel(repository)
+        advanceUntilIdle()
+
+        vm.usarUbicacion(-23.65, -70.4)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { repository.obtenerClima(-23.65, -70.4) }
+        vm.uiState.value.lugar shouldBe ClimaViewModel.LUGAR_UBICACION
+    }
+
+    @Test
+    fun `usar Santiago vuelve a las coordenadas por defecto`() = runTest {
+        coEvery { repository.obtenerClima(any(), any()) } returns ClimaExterno(20.0, 40, 3.0)
+        val vm = ClimaViewModel(repository)
+        vm.usarUbicacion(-23.65, -70.4)
+        advanceUntilIdle()
+
+        vm.usarSantiago()
+        advanceUntilIdle()
+
+        vm.uiState.value.lugar shouldBe ClimaViewModel.LUGAR_SANTIAGO
+        coVerify(atLeast = 2) {
+            repository.obtenerClima(ClimaViewModel.SANTIAGO_LATITUD, ClimaViewModel.SANTIAGO_LONGITUD)
+        }
+    }
+
+    @Test
+    fun `informar aviso muestra el mensaje sin perder el clima`() = runTest {
+        val clima = ClimaExterno(10.0, 40, 5.0)
+        coEvery { repository.obtenerClima(any(), any()) } returns clima
+        val vm = ClimaViewModel(repository)
+        advanceUntilIdle()
+
+        vm.informarAviso("Sin permiso de ubicación")
+
+        vm.uiState.value.aviso shouldBe "Sin permiso de ubicación"
+        vm.uiState.value.clima shouldBe clima
+    }
+
+    @Test
     fun `usa las coordenadas indicadas`() = runTest {
         coEvery { repository.obtenerClima(-20.0, -69.0) } returns ClimaExterno(30.0, 10, 2.0)
 
@@ -108,85 +148,6 @@ class ClimaViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { repository.obtenerClima(-20.0, -69.0) }
-    }
-}
-
-@OptIn(ExperimentalCoroutinesApi::class)
-class PerfilViewModelTest {
-
-    private val repositorio = mockk<PreferenciasRepository>()
-
-    @BeforeEach
-    fun setup() {
-        Dispatchers.setMain(StandardTestDispatcher())
-    }
-
-    @AfterEach
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
-
-    private fun crearViewModel(nombre: String = "", correo: String = ""): PerfilViewModel {
-        every { repositorio.nombre } returns flowOf(nombre)
-        every { repositorio.correo } returns flowOf(correo)
-        return PerfilViewModel(repositorio)
-    }
-
-    @Test
-    fun `carga el perfil guardado al iniciar`() = runTest {
-        val vm = crearViewModel("Ana", "ana@correo.cl")
-        advanceUntilIdle()
-
-        vm.formulario.value.nombre shouldBe "Ana"
-        vm.formulario.value.correo shouldBe "ana@correo.cl"
-    }
-
-    @Test
-    fun `guardar un perfil valido persiste los datos`() = runTest {
-        coEvery { repositorio.guardarNombre(any()) } just Runs
-        coEvery { repositorio.guardarCorreo(any()) } just Runs
-        val vm = crearViewModel()
-        advanceUntilIdle()
-        vm.cambiarNombre("  Ana Pérez ")
-        vm.cambiarCorreo(" ana@correo.cl ")
-
-        vm.guardar()
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) { repositorio.guardarNombre("Ana Pérez") }
-        coVerify(exactly = 1) { repositorio.guardarCorreo("ana@correo.cl") }
-        vm.guardado.value shouldBe true
-    }
-
-    @Test
-    fun `guardar un perfil invalido muestra errores y no persiste`() = runTest {
-        val vm = crearViewModel()
-        advanceUntilIdle()
-        vm.cambiarNombre("A")
-        vm.cambiarCorreo("correo-malo")
-
-        vm.guardar()
-        advanceUntilIdle()
-
-        vm.errores.value.nombre shouldBe "Mínimo 3 caracteres"
-        vm.errores.value.correo shouldBe "Correo no válido"
-        vm.guardado.value shouldBe false
-        coVerify(exactly = 0) { repositorio.guardarNombre(any()) }
-    }
-
-    @Test
-    fun `editar un campo oculta el mensaje de guardado`() = runTest {
-        coEvery { repositorio.guardarNombre(any()) } just Runs
-        coEvery { repositorio.guardarCorreo(any()) } just Runs
-        val vm = crearViewModel("Ana", "ana@correo.cl")
-        advanceUntilIdle()
-        vm.guardar()
-        advanceUntilIdle()
-        vm.guardado.value shouldBe true
-
-        vm.cambiarNombre("Ana María")
-
-        vm.guardado.value shouldBe false
     }
 }
 

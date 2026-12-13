@@ -381,4 +381,43 @@ class GalponViewModelTest {
         vm.uiState.value.galpones.size shouldBe 2
         vm.uiState.value.error shouldBe "No fue posible eliminar el galpón"
     }
+
+    // ---------------- Evento de alerta crítica (vibración en la pantalla) ----------------
+
+    @Test
+    fun `al pasar a critico se publica el evento para vibrar`() = runTest {
+        val vm = crearViewModel()
+        advanceUntilIdle()
+        coEvery { repository.actualizar(2, any()) } returns g2.copy(temperatura = 32.0)
+
+        vm.subirTemperatura(2)
+        advanceUntilIdle()
+
+        vm.eventoCritico.value shouldBe "Galpón 2"
+    }
+
+    @Test
+    fun `consumir el evento critico lo limpia`() = runTest {
+        val vm = crearViewModel()
+        advanceUntilIdle()
+        coEvery { repository.actualizar(2, any()) } returns g2.copy(temperatura = 32.0)
+        vm.subirTemperatura(2)
+        advanceUntilIdle()
+
+        vm.consumirEventoCritico()
+
+        vm.eventoCritico.value shouldBe null
+    }
+
+    @Test
+    fun `una medicion normal no publica evento critico`() = runTest {
+        val vm = crearViewModel()
+        advanceUntilIdle()
+        coEvery { repository.actualizar(1, any()) } returns g1.copy(temperatura = 25.0)
+
+        vm.subirTemperatura(1)
+        advanceUntilIdle()
+
+        vm.eventoCritico.value shouldBe null
+    }
 }
