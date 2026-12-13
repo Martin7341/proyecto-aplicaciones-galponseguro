@@ -33,7 +33,7 @@ Resultado: `app/build/outputs/apk/release/app-release.apk`
 
 **Android Studio:** *Build → Generate Signed App Bundle / APK → APK → elegir `keystore/galponseguro.jks` → release*.
 
-Copia el APK a `release/GalponSeguro-v1.0-firmado.apk` y súbelo al repositorio.
+Copia el APK a `release/GalponSeguro-v1.0-firmado.apk` (reemplazando el anterior, que no incluía login ni roles) y súbelo al repositorio.
 
 ## 4. Verificar la firma
 ```bash
